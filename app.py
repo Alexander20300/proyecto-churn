@@ -37,14 +37,12 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [da
 .brand {display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: #0F2438; letter-spacing: -0.01em; white-space: nowrap;}
 .brand-bars {display: flex; gap: 3px; align-items: flex-end; height: 24px;}
 .brand-bars span {width: 5px; border-radius: 2px; display: block;}
-.st-key-navbar div[role="radiogroup"] {gap: 4px; justify-content: flex-end; flex-wrap: wrap;}
-.st-key-navbar div[role="radiogroup"] label {padding: 8px 16px; border-radius: 10px; cursor: pointer; margin: 0;}
-.st-key-navbar div[role="radiogroup"] label > div:first-of-type {display: none !important;}
-.st-key-navbar div[role="radiogroup"] label > div:has(~ div) {display: none !important;}
-.st-key-navbar div[role="radiogroup"] label p {font-weight: 600; font-size: .93rem; color: #5B6B7B;}
-.st-key-navbar div[role="radiogroup"] label:hover {background: #F1F5F8;}
-.st-key-navbar div[role="radiogroup"] label:has(input:checked) {background: #0B7A75;}
-.st-key-navbar div[role="radiogroup"] label:has(input:checked) p {color: #fff;}
+.st-key-navbar div.stButton > button {border: none; background: transparent; box-shadow: none; padding: 0.55rem 0.4rem; border-radius: 10px;}
+.st-key-navbar div.stButton > button p {color: #5B6B7B; font-weight: 600; font-size: .93rem;}
+.st-key-navbar div.stButton > button:hover {background: #EEF3F7; color: #0B7A75;}
+.st-key-navbar div.stButton > button:hover p {color: #0B7A75;}
+.st-key-navbar div.stButton > button[kind="primary"], .st-key-navbar div.stButton > button[data-testid="stBaseButton-primary"] {background: #0B7A75; padding: 0.55rem 0.4rem;}
+.st-key-navbar div.stButton > button[kind="primary"] p, .st-key-navbar div.stButton > button[data-testid="stBaseButton-primary"] p {color: #fff;}
 
 /* ---------- portada ---------- */
 .hero {background: #0B7A75; color: #fff; border-radius: 22px; padding: 56px 60px;
@@ -189,13 +187,22 @@ SECCIONES = ["Inicio", "Problema y datos", "Preparación", "Modelo", "Evaluació
 st.session_state.setdefault("nav", "Inicio")
 
 with st.container(key="navbar"):
-    c_marca, c_nav = st.columns([1.2, 5], vertical_alignment="center")
-    with c_marca:
+    cols = st.columns([2.2] + [1.4] * len(SECCIONES), vertical_alignment="center")
+    with cols[0]:
         html('<div class="brand"><div class="brand-bars"><span style="height:35%;background:#0B7A75"></span>'
              '<span style="height:55%;background:#0B7A75"></span><span style="height:75%;background:#E2A21F"></span>'
              '<span style="height:100%;background:#E0594F"></span></div>Churn Telco</div>')
-    with c_nav:
-        seccion = st.radio("Secciones", SECCIONES, horizontal=True, label_visibility="collapsed", key="nav")
+    for col, nombre in zip(cols[1:], SECCIONES):
+        with col:
+            st.button(
+                nombre,
+                key=f"nav_{nombre}",
+                type="primary" if st.session_state["nav"] == nombre else "secondary",
+                on_click=ir_a,
+                args=(nombre,),
+                use_container_width=True,
+            )
+seccion = st.session_state["nav"]
 
 # ------------------------------------------------------------------ INICIO
 if seccion == "Inicio":
