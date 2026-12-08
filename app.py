@@ -287,7 +287,7 @@ elif seccion == "Problema y datos":
         ],
     }))
     st.write("")
-    with st.expander("Ver las 21 variables"):
+    with st.expander("Las 21 variables del dataset", expanded=True):
         tabla(pd.DataFrame({
             "Variable": ["customerID", "gender", "SeniorCitizen", "Partner", "Dependents", "tenure",
                          "PhoneService", "MultipleLines", "InternetService", "OnlineSecurity",
@@ -429,6 +429,18 @@ elif seccion == "Probar el modelo":
             PaperlessBilling="No", PaymentMethod="Credit card (automatic)", MonthlyCharges=60.0),
     }
 
+    # Explicación breve de cada caso (requisito 4 del enunciado)
+    EXPL = {
+        "Cliente nuevo, contrato mensual": "Solo 2 meses de antigüedad, contrato mensual, internet de fibra óptica, "
+            "sin servicios de seguridad ni soporte y pago con cheque electrónico. En los datos, este perfil se "
+            "asocia con más abandonos: es un cliente poco comprometido.",
+        "Cliente intermedio": "Perfil mixto: contrato mensual y sin soporte técnico, pero con más antigüedad, "
+            "pareja y algunos servicios adicionales. Los factores a favor y en contra se compensan, por eso el "
+            "riesgo es intermedio.",
+        "Cliente antiguo, contrato de 2 años": "60 meses como cliente, contrato de 2 años, servicios de seguridad y "
+            "soporte, y pago automático con tarjeta. Es un perfil estable y muy comprometido con la empresa.",
+    }
+
     def cargar_caso(nombre):
         for k, v in CASOS[nombre].items():
             st.session_state[k] = v
@@ -513,6 +525,9 @@ elif seccion == "Probar el modelo":
         </div>
         """)
         st.caption("Las marcas del medidor están en 40 % y 70 %. La predicción es una ayuda para decidir, no una decisión automática.")
+        caso_act = next((n for n, c in CASOS.items() if all(s[k] == v for k, v in c.items())), None)
+        if caso_act:
+            tarjeta(f"Sobre este caso: {caso_act}", EXPL[caso_act], color)
 
 # ---------------------------------------------------------------- MONITOREO
 elif seccion == "Monitoreo":
