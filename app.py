@@ -15,6 +15,10 @@ st.set_page_config(
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 INK, TEAL, MUTED, LINE = "#0F2438", "#0B7A75", "#5B6B7B", "#E2E8EE"
+BLUE, VIOLET, AMBER, CORAL, GREEN = "#2F6FDE", "#6D5BD0", "#E2A21F", "#E0594F", "#2E8B6A"
+# (color principal, color de texto) por fase
+FASE_COL = {1: (BLUE, "#1F55B5"), 2: (TEAL, "#0B5F5B"), 3: (VIOLET, "#5443B0"),
+            4: (AMBER, "#8A5E0B"), 5: (CORAL, "#B03C32"), 6: (GREEN, "#1F6B50")}
 LOW, MID, HIGH = "#2E8B6A", "#D99A1E", "#C8443B"
 
 CSS = """
@@ -23,86 +27,88 @@ CSS = """
 html, body, [class*="css"], .stApp, button, input, select, textarea {
   font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif !important;
 }
+.stApp {background: #EAF0F6;}
 #MainMenu, footer, header[data-testid="stHeader"] {display: none !important;}
 section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {display: none !important;}
-.block-container {max-width: 1120px; padding-top: 1.2rem; padding-bottom: 3rem;}
+.block-container, [data-testid="stMainBlockContainer"] {max-width: 100% !important; padding: 1.2rem 4vw 3rem 4vw !important;}
 
 /* ---------- barra de navegación ---------- */
-.st-key-navbar {background: #fff; border: 1px solid #E2E8EE; border-radius: 16px; padding: 8px 18px; margin-bottom: 26px;}
-.brand {display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; color: #0F2438; letter-spacing: -0.01em;}
-.brand-bars {display: flex; gap: 3px; align-items: flex-end; height: 22px;}
-.brand-bars span {width: 5px; border-radius: 2px; background: #0B7A75; display: block;}
-.brand-bars span.off {background: #C9D5DF;}
+.st-key-navbar {background: #fff; border: 1px solid #DCE4EC; border-top: 4px solid #0B7A75; border-radius: 16px; padding: 6px 20px; margin-bottom: 26px;}
+.brand {display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: #0F2438; letter-spacing: -0.01em; white-space: nowrap;}
+.brand-bars {display: flex; gap: 3px; align-items: flex-end; height: 24px;}
+.brand-bars span {width: 5px; border-radius: 2px; display: block;}
 .st-key-navbar div[role="radiogroup"] {gap: 4px; justify-content: flex-end; flex-wrap: wrap;}
-.st-key-navbar div[role="radiogroup"] label {padding: 8px 14px; border-radius: 10px; cursor: pointer; margin: 0;}
-.st-key-navbar div[role="radiogroup"] label > div:first-child {display: none;}
-.st-key-navbar div[role="radiogroup"] label p {font-weight: 600; font-size: .92rem; color: #5B6B7B;}
+.st-key-navbar div[role="radiogroup"] label {padding: 8px 16px; border-radius: 10px; cursor: pointer; margin: 0;}
+.st-key-navbar div[role="radiogroup"] label > div:first-of-type {display: none !important;}
+.st-key-navbar div[role="radiogroup"] label > div:has(~ div) {display: none !important;}
+.st-key-navbar div[role="radiogroup"] label p {font-weight: 600; font-size: .93rem; color: #5B6B7B;}
 .st-key-navbar div[role="radiogroup"] label:hover {background: #F1F5F8;}
-.st-key-navbar div[role="radiogroup"] label:has(input:checked) {background: #E3F2F1;}
-.st-key-navbar div[role="radiogroup"] label:has(input:checked) p {color: #0B7A75;}
+.st-key-navbar div[role="radiogroup"] label:has(input:checked) {background: #0B7A75;}
+.st-key-navbar div[role="radiogroup"] label:has(input:checked) p {color: #fff;}
 
 /* ---------- portada ---------- */
-.hero {background: #0F2438; color: #fff; border-radius: 22px; padding: 48px 52px;
+.hero {background: #0B7A75; color: #fff; border-radius: 22px; padding: 56px 60px;
   display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between;}
-.hero-title {font-size: 2.7rem; line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; max-width: 580px;}
-.hero-text {margin-top: 16px; color: #C5D2DE; font-size: 1.05rem; line-height: 1.6; max-width: 540px;}
-.bars {display: flex; gap: 10px; align-items: flex-end; height: 140px;}
-.bars span {width: 22px; border-radius: 6px; background: #3FC1B8; display: block;}
-.bars span.off {background: #2B4258;}
+.hero-title {font-size: 3rem; line-height: 1.07; font-weight: 800; letter-spacing: -0.025em; max-width: 680px;}
+.hero-text {margin-top: 18px; color: #D7F0EE; font-size: 1.1rem; line-height: 1.6; max-width: 600px;}
+.bars {display: flex; gap: 12px; align-items: flex-end; height: 160px;}
+.bars span {width: 26px; border-radius: 7px; display: block;}
 
 /* ---------- títulos ---------- */
-.page-title {font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: #0F2438; margin: 0;}
-.page-sub {color: #5B6B7B; font-size: 1.02rem; margin: 6px 0 24px 0; max-width: 700px; line-height: 1.5;}
-.section-title {font-size: 1.25rem; font-weight: 800; color: #0F2438; margin: 34px 0 14px 0; letter-spacing: -0.01em;}
+.page-title {font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; color: #0F2438; margin: 0;}
+.fase {display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: .8rem; font-weight: 700;
+  margin-left: 14px; vertical-align: middle; letter-spacing: 0;}
+.page-sub {color: #4A5B6C; font-size: 1.05rem; margin: 8px 0 26px 0; max-width: 760px; line-height: 1.5;}
+.section-title {font-size: 1.3rem; font-weight: 800; color: #0F2438; margin: 38px 0 16px 0; letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 10px;}
+.section-title::before {content: ""; width: 6px; height: 22px; border-radius: 3px; background: #0B7A75; display: block;}
 
 /* ---------- tarjetas ---------- */
-.card {background: #fff; border: 1px solid #E2E8EE; border-radius: 14px; padding: 20px 22px; height: 100%;}
-.card-title {font-weight: 700; color: #0F2438; margin-bottom: 6px; font-size: 1.02rem;}
+.card {background: #fff; border: 1px solid #DCE4EC; border-radius: 14px; padding: 20px 22px; height: 100%;}
+.card-title {font-weight: 700; color: #0F2438; margin-bottom: 6px; font-size: 1.03rem;}
 .card p {color: #3B4C5C; line-height: 1.55; font-size: .96rem; margin: 0;}
-.kpi {background: #fff; border: 1px solid #E2E8EE; border-radius: 14px; padding: 18px 20px;}
-.kpi-v {font-size: 1.9rem; font-weight: 800; color: #0F2438; letter-spacing: -0.02em; line-height: 1.1;}
-.kpi-l {color: #5B6B7B; font-size: .88rem; margin-top: 4px;}
+.kpi {background: #fff; border: 1px solid #DCE4EC; border-top: 5px solid #0B7A75; border-radius: 14px; padding: 18px 20px; height: 100%;}
+.kpi-v {font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;}
+.kpi-l {color: #4A5B6C; font-size: .9rem; margin-top: 4px;}
 .step {display: flex; gap: 14px; align-items: flex-start;}
-.step-n {flex: 0 0 34px; height: 34px; border-radius: 50%; background: #E3F2F1; color: #0B7A75;
-  font-weight: 800; display: flex; align-items: center; justify-content: center;}
-.note {border-left: 4px solid #0B7A75; background: #fff; border-radius: 6px 14px 14px 6px;
-  padding: 14px 18px; color: #3B4C5C; line-height: 1.55; border-top: 1px solid #E2E8EE;
-  border-right: 1px solid #E2E8EE; border-bottom: 1px solid #E2E8EE;}
-.note.warn {border-left-color: #D99A1E;}
+.step-n {flex: 0 0 36px; height: 36px; border-radius: 50%; font-weight: 800; display: flex; align-items: center; justify-content: center;}
+.note {border-left: 5px solid #0B7A75; background: #E3F2F1; border-radius: 6px 14px 14px 6px;
+  padding: 14px 18px; color: #1F3B3A; line-height: 1.55;}
+.note.warn {border-left-color: #E2A21F; background: #FBF3DF; color: #5C4310;}
 .pill {display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: .85rem; font-weight: 700;}
-.chip {display: inline-block; padding: 4px 10px; border-radius: 8px; background: #F1F5F8; color: #3B4C5C;
+.chip {display: inline-block; padding: 4px 10px; border-radius: 8px; background: #E3F2F1; color: #0B5F5B;
   font-size: .82rem; font-weight: 600; margin: 3px 4px 0 0;}
 
 /* ---------- gráficos ---------- */
-.mrow {margin-bottom: 18px;}
+.mrow {margin-bottom: 20px;}
 .mrow-top {display: flex; justify-content: space-between; font-weight: 600; color: #0F2438; font-size: .95rem;}
-.bar-wrap {position: relative; height: 12px; background: #E8EDF2; border-radius: 999px; margin-top: 8px;}
-.bar-fill {height: 12px; border-radius: 999px; background: #0B7A75;}
-.bar-target {position: absolute; top: -5px; width: 3px; height: 22px; background: #0F2438; border-radius: 2px;}
+.bar-wrap {position: relative; height: 14px; background: #E1E8EF; border-radius: 999px; margin-top: 8px;}
+.bar-fill {height: 14px; border-radius: 999px;}
+.bar-target {position: absolute; top: -5px; width: 3px; height: 24px; background: #0F2438; border-radius: 2px;}
 .cm {display: grid; grid-template-columns: 120px 1fr 1fr; gap: 8px; align-items: stretch;}
 .cm-h {text-align: center; color: #5B6B7B; font-size: .82rem; font-weight: 600; padding-bottom: 2px;}
 .cm-v {color: #5B6B7B; font-size: .82rem; font-weight: 600; display: flex; align-items: center;}
-.cm-c {border-radius: 12px; padding: 18px 10px; text-align: center; font-size: 1.9rem; font-weight: 800;}
+.cm-c {border-radius: 12px; padding: 20px 10px; text-align: center; font-size: 2rem; font-weight: 800;}
 .cm-c small {display: block; font-size: .78rem; font-weight: 600; margin-top: 4px;}
 .cm-ok {background: #0B7A75; color: #fff;}
-.cm-fp {background: #FBF3DF; color: #8A5E0B;}
-.cm-fn {background: #FBEAE8; color: #A3342C;}
+.cm-fp {background: #F9E6B8; color: #7A5209;}
+.cm-fn {background: #F8D5D1; color: #9C2F27;}
 
 /* ---------- resultado ---------- */
-.result {background: #fff; border: 1px solid #E2E8EE; border-radius: 18px; padding: 22px; text-align: center;}
+.result {background: #fff; border: 1px solid #DCE4EC; border-radius: 18px; padding: 24px; text-align: center;}
 .reco {border-radius: 14px; padding: 14px 16px; text-align: left; margin-top: 12px; line-height: 1.5; font-size: .96rem;}
 
 /* ---------- tablas y botones ---------- */
-[data-testid="stTable"] table {border: 1px solid #E2E8EE; border-radius: 12px; border-collapse: separate;
+[data-testid="stTable"] table {border: 1px solid #DCE4EC; border-radius: 12px; border-collapse: separate;
   border-spacing: 0; overflow: hidden; width: 100%; background: #fff;}
-[data-testid="stTable"] th, [data-testid="stTable"] td {padding: 10px 14px; border-bottom: 1px solid #EEF2F6; font-size: .95rem;}
-[data-testid="stTable"] thead th {background: #F4F6F8; color: #0F2438; font-weight: 700;}
-[data-testid="stTable"] tbody th {font-weight: 700; color: #0F2438; text-align: left;}
-div.stButton > button {border-radius: 10px; font-weight: 600; border: 1px solid #CBD5DE;}
+[data-testid="stTable"] th, [data-testid="stTable"] td {padding: 11px 16px; border-bottom: 1px solid #EEF2F6; font-size: .95rem;}
+[data-testid="stTable"] thead th {background: #0F2438; color: #fff; font-weight: 700;}
+[data-testid="stTable"] tbody th {font-weight: 700; color: #0F2438; text-align: left; background: #F4F8FB;}
+div.stButton > button {border-radius: 10px; font-weight: 600; border: 1px solid #C3CFDB; background: #fff;}
 div.stButton > button:hover {border-color: #0B7A75; color: #0B7A75;}
-div.stButton > button[kind="primary"] {background: #0B7A75; border-color: #0B7A75; color: #fff;}
+div.stButton > button[kind="primary"] {background: #0B7A75; border-color: #0B7A75; color: #fff; padding: 0.5rem 1.4rem;}
 div.stButton > button[kind="primary"]:hover {background: #095F5B; border-color: #095F5B; color: #fff;}
-.footer {margin-top: 48px; padding-top: 18px; border-top: 1px solid #E2E8EE; color: #5B6B7B; font-size: .85rem;
+.footer {margin-top: 48px; padding: 18px 22px; background: #0F2438; color: #AFC0CF; font-size: .86rem; border-radius: 14px;
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;}
 </style>
 """
@@ -112,8 +118,12 @@ def html(s):
     st.markdown("\n".join(line.strip() for line in s.splitlines() if line.strip()), unsafe_allow_html=True)
 
 
-def encabezado(titulo, sub):
-    html(f'<div class="page-title">{titulo}</div><div class="page-sub">{sub}</div>')
+def encabezado(titulo, sub, fase=None):
+    pill = ""
+    if fase:
+        c, t = FASE_COL[fase]
+        pill = f'<span class="fase" style="background:{c}22;color:{t}">Fase {fase}</span>'
+    html(f'<div class="page-title">{titulo}{pill}</div><div class="page-sub">{sub}</div>')
 
 
 def subtitulo(texto):
@@ -128,18 +138,20 @@ def nota(texto, tipo=""):
     html(f'<div class="note {tipo}">{texto}</div>')
 
 
-def tarjeta(titulo, texto):
-    html(f'<div class="card"><div class="card-title">{titulo}</div><p>{texto}</p></div>')
+def tarjeta(titulo, texto, color=None):
+    borde = f' style="border-top:5px solid {color}"' if color else ""
+    html(f'<div class="card"{borde}><div class="card-title">{titulo}</div><p>{texto}</p></div>')
 
 
-def kpi(valor, etiqueta):
-    html(f'<div class="kpi"><div class="kpi-v">{valor}</div><div class="kpi-l">{etiqueta}</div></div>')
+def kpi(valor, etiqueta, color=TEAL):
+    html(f'<div class="kpi" style="border-top-color:{color}"><div class="kpi-v" style="color:{color}">{valor}</div>'
+         f'<div class="kpi-l">{etiqueta}</div></div>')
 
 
-def metrica(nombre, valor, objetivo=None):
+def metrica(nombre, valor, objetivo=None, color=TEAL):
     marca = f'<div class="bar-target" style="left:{objetivo * 100:.0f}%"></div>' if objetivo else ""
     html(f'<div class="mrow"><div class="mrow-top"><span>{nombre}</span><span>{valor:.0%}</span></div>'
-         f'<div class="bar-wrap"><div class="bar-fill" style="width:{valor * 100:.0f}%"></div>{marca}</div></div>')
+         f'<div class="bar-wrap"><div class="bar-fill" style="width:{valor * 100:.0f}%;background:{color}"></div>{marca}</div></div>')
 
 
 def ir_a(nombre):
@@ -179,8 +191,9 @@ st.session_state.setdefault("nav", "Inicio")
 with st.container(key="navbar"):
     c_marca, c_nav = st.columns([1.2, 5], vertical_alignment="center")
     with c_marca:
-        html('<div class="brand"><div class="brand-bars"><span style="height:35%"></span><span style="height:55%"></span>'
-             '<span style="height:75%"></span><span class="off" style="height:100%"></span></div>Churn Telco</div>')
+        html('<div class="brand"><div class="brand-bars"><span style="height:35%;background:#0B7A75"></span>'
+             '<span style="height:55%;background:#0B7A75"></span><span style="height:75%;background:#E2A21F"></span>'
+             '<span style="height:100%;background:#E0594F"></span></div>Churn Telco</div>')
     with c_nav:
         seccion = st.radio("Secciones", SECCIONES, horizontal=True, label_visibility="collapsed", key="nav")
 
@@ -193,8 +206,9 @@ if seccion == "Inicio":
         <div class="hero-text">Un modelo de Machine Learning estima la probabilidad de que un cliente de telecomunicaciones abandone el servicio y sugiere qué hacer para retenerlo.</div>
       </div>
       <div class="bars">
-        <span style="height:28%"></span><span style="height:46%"></span><span style="height:64%"></span>
-        <span class="off" style="height:82%"></span><span class="off" style="height:100%"></span>
+        <span style="height:28%;background:#FFFFFF"></span><span style="height:46%;background:#FFFFFF"></span>
+        <span style="height:64%;background:#FFFFFF"></span><span style="height:82%;background:#F5C451"></span>
+        <span style="height:100%;background:#FF8A7A"></span>
       </div>
     </div>
     """)
@@ -203,13 +217,13 @@ if seccion == "Inicio":
     st.write("")
     k = st.columns(4)
     with k[0]:
-        kpi("7.043", "clientes analizados")
+        kpi("7.043", "clientes analizados", BLUE)
     with k[1]:
-        kpi("21", "variables por cliente")
+        kpi("21", "variables por cliente", VIOLET)
     with k[2]:
-        kpi("77 %", "de los abandonos detectados")
+        kpi("77 %", "de los abandonos detectados", TEAL)
     with k[3]:
-        kpi("3", "niveles de riesgo con acción sugerida")
+        kpi("3", "niveles de riesgo con acción sugerida", CORAL)
 
     subtitulo("Cómo funciona")
     p = st.columns(3)
@@ -218,9 +232,9 @@ if seccion == "Inicio":
         ("2", "El modelo calcula", "Estima la probabilidad de que el cliente abandone."),
         ("3", "Recibe una recomendación", "Retener con descuento, ofrecer algo ligero o no hacer nada."),
     ]
-    for col, (n, t, d) in zip(p, pasos):
+    for col, (n, t, d), cn in zip(p, pasos, [BLUE, VIOLET, CORAL]):
         with col:
-            html(f'<div class="card"><div class="step"><div class="step-n">{n}</div>'
+            html(f'<div class="card"><div class="step"><div class="step-n" style="background:{cn}22;color:{cn}">{n}</div>'
                  f'<div><div class="card-title">{t}</div><p>{d}</p></div></div></div>')
 
     subtitulo("Recorrido del proyecto")
@@ -238,7 +252,7 @@ if seccion == "Inicio":
         for col, j in zip(cols, range(i, i + 3)):
             t, d = fases[j]
             with col:
-                tarjeta(f"Fase {j + 1}. {t}", d)
+                tarjeta(f"Fase {j + 1}. {t}", d, FASE_COL[j + 1][0])
         st.write("")
 
     subtitulo("Integrantes")
@@ -246,15 +260,15 @@ if seccion == "Inicio":
 
 # --------------------------------------------------------- PROBLEMA Y DATOS
 elif seccion == "Problema y datos":
-    encabezado("Problema y datos", "Fase 1. Qué decisión se quiere apoyar y con qué información.")
+    encabezado("Problema y datos", "Qué decisión se quiere apoyar y con qué información.", 1)
     c1, c2 = st.columns(2)
     with c1:
-        tarjeta("Decisión de negocio", "¿A qué clientes ofrecer un descuento a cambio de un contrato anual para evitar que abandonen el servicio?")
+        tarjeta("Decisión de negocio", "¿A qué clientes ofrecer un descuento a cambio de un contrato anual para evitar que abandonen el servicio?", BLUE)
     with c2:
-        tarjeta("Criterio de éxito", "Recall de al menos 70 % en la clase «abandona» sobre los datos de prueba. Lo costoso es no detectar a un cliente que se va.")
+        tarjeta("Criterio de éxito", "Recall de al menos 70 % en la clase «abandona» sobre los datos de prueba. Lo costoso es no detectar a un cliente que se va.", TEAL)
     st.write("")
     tarjeta("Origen del dataset", "Telco Customer Churn, Kaggle (blastchar), IBM Sample Data. 7.043 clientes y 21 columnas. "
-            "kaggle.com/datasets/blastchar/telco-customer-churn")
+            "kaggle.com/datasets/blastchar/telco-customer-churn", VIOLET)
     subtitulo("Verificación del dataset")
     tabla(pd.DataFrame({
         "Control": ["Tamaño", "Valores nulos", "Tipos de dato", "Variable objetivo"],
@@ -286,14 +300,14 @@ elif seccion == "Problema y datos":
 
 # -------------------------------------------------------------- PREPARACIÓN
 elif seccion == "Preparación":
-    encabezado("Preparación de los datos", "Fase 2. Cada paso con su justificación.")
+    encabezado("Preparación de los datos", "Cada paso con su justificación.", 2)
     k = st.columns(3)
     with k[0]:
-        kpi("5.634", "clientes de entrenamiento (80 %)")
+        kpi("5.634", "clientes de entrenamiento (80 %)", TEAL)
     with k[1]:
-        kpi("1.409", "clientes de prueba (20 %)")
+        kpi("1.409", "clientes de prueba (20 %)", AMBER)
     with k[2]:
-        kpi("26,5 %", "de abandono en ambos conjuntos")
+        kpi("26,5 %", "de abandono en ambos conjuntos", CORAL)
     st.write("")
     tabla(pd.DataFrame({
         "Paso": [
@@ -318,8 +332,8 @@ elif seccion == "Preparación":
 
 # ------------------------------------------------------------------- MODELO
 elif seccion == "Modelo":
-    encabezado("Modelo", "Fase 3. Aprendizaje supervisado: clasificación con Random Forest.")
-    tarjeta("Por qué Random Forest", "Maneja variables numéricas y categóricas, captura relaciones no lineales y entrega probabilidades, que es lo que la decisión necesita.")
+    encabezado("Modelo", "Aprendizaje supervisado: clasificación con Random Forest.", 3)
+    tarjeta("Por qué Random Forest", "Maneja variables numéricas y categóricas, captura relaciones no lineales y entrega probabilidades, que es lo que la decisión necesita.", VIOLET)
     subtitulo("Parámetros")
     tabla(pd.DataFrame({
         "Parámetro": ["n_estimators", "max_depth", "class_weight", "random_state"],
@@ -335,14 +349,14 @@ elif seccion == "Modelo":
 
 # --------------------------------------------------------------- EVALUACIÓN
 elif seccion == "Evaluación":
-    encabezado("Evaluación", "Fase 4. Resultados sobre 1.409 clientes que el modelo nunca vio.")
+    encabezado("Evaluación", "Resultados sobre 1.409 clientes que el modelo nunca vio.", 4)
     izq, der = st.columns(2, gap="large")
     with izq:
         st.markdown("**Métricas**")
-        metrica("Recall (objetivo 70 %)", 0.77, objetivo=0.70)
-        metrica("Accuracy", 0.759)
-        metrica("Precision", 0.532)
-        metrica("F1", 0.63)
+        metrica("Recall (objetivo 70 %)", 0.77, objetivo=0.70, color=TEAL)
+        metrica("Accuracy", 0.759, color=BLUE)
+        metrica("Precision", 0.532, color=AMBER)
+        metrica("F1", 0.63, color=VIOLET)
         st.caption("La marca oscura indica el objetivo de recall. Se cumple el criterio de éxito.")
     with der:
         st.markdown("**Matriz de confusión**")
@@ -360,9 +374,9 @@ elif seccion == "Evaluación":
     st.write("")
     c1, c2 = st.columns(2)
     with c1:
-        tarjeta("86 falsos negativos", "Clientes que abandonaron sin ser detectados. Es el error más costoso para el negocio.")
+        tarjeta("86 falsos negativos", "Clientes que abandonaron sin ser detectados. Es el error más costoso para el negocio.", CORAL)
     with c2:
-        tarjeta("253 falsos positivos", "Clientes a los que se ofrecería un descuento sin necesitarlo. Es el precio de priorizar el recall: aproximadamente la mitad de las alertas son falsas.")
+        tarjeta("253 falsos positivos", "Clientes a los que se ofrecería un descuento sin necesitarlo. Es el precio de priorizar el recall: aproximadamente la mitad de las alertas son falsas.", AMBER)
     st.write("")
     nota("<b>Limitaciones.</b> El dataset es de ejemplo y no representa necesariamente a una empresa real, y se evaluó con un solo corte de datos. Se puede mejorar ajustando el umbral o comparando otros algoritmos.", "warn")
     st.write("")
@@ -371,7 +385,7 @@ elif seccion == "Evaluación":
 
 # ------------------------------------------------------- PROBAR EL MODELO
 elif seccion == "Probar el modelo":
-    encabezado("Probar el modelo", "Fase 5. Elige un caso de ejemplo o ingresa los datos de un cliente: el resultado se actualiza al instante.")
+    encabezado("Probar el modelo", "Elige un caso de ejemplo o ingresa los datos de un cliente: el resultado se actualiza al instante.", 5)
 
     SN = ["Yes", "No"]
     SERV = ["Yes", "No", "No internet service"]
@@ -495,8 +509,8 @@ elif seccion == "Probar el modelo":
 
 # ---------------------------------------------------------------- MONITOREO
 elif seccion == "Monitoreo":
-    encabezado("Monitoreo y mantenimiento", "Fase 6. Cómo saber cuándo el modelo dejó de ser confiable.")
-    tarjeta("Qué podría cambiar", "Los precios, los planes y las ofertas de la empresa y de la competencia, y el comportamiento de los clientes con el tiempo.")
+    encabezado("Monitoreo y mantenimiento", "Cómo saber cuándo el modelo dejó de ser confiable.", 6)
+    tarjeta("Qué podría cambiar", "Los precios, los planes y las ofertas de la empresa y de la competencia, y el comportamiento de los clientes con el tiempo.", BLUE)
     subtitulo("Señales para reentrenar")
     tabla(pd.DataFrame({
         "Indicador": ["Recall mensual sobre clientes reales", "Tasa real de abandono", "Distribución de las variables de entrada"],
@@ -507,11 +521,11 @@ elif seccion == "Monitoreo":
     subtitulo("Riesgos éticos")
     c1, c2, c3 = st.columns(3)
     with c1:
-        tarjeta("Trato desigual", "Usar la predicción para negar servicio o dar peor trato a ciertos clientes. Se usa solo para ofrecer beneficios.")
+        tarjeta("Trato desigual", "Usar la predicción para negar servicio o dar peor trato a ciertos clientes. Se usa solo para ofrecer beneficios.", CORAL)
     with c2:
-        tarjeta("Sesgos", "Variables como género o edad pueden generar diferencias injustas. Hay que revisar los resultados por grupo.")
+        tarjeta("Sesgos", "Variables como género o edad pueden generar diferencias injustas. Hay que revisar los resultados por grupo.", AMBER)
     with c3:
-        tarjeta("Datos personales", "La información de los clientes se trata con confidencialidad.")
+        tarjeta("Datos personales", "La información de los clientes se trata con confidencialidad.", VIOLET)
 
 html('<div class="footer"><span>Proyecto final · Machine Learning · CRISP-ML(Q)</span>'
      '<span>Dataset: Telco Customer Churn (Kaggle, IBM Sample Data)</span></div>')
