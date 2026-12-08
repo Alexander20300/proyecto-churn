@@ -209,8 +209,8 @@ if seccion == "Inicio":
     html("""
     <div class="hero">
       <div>
-        <div class="hero-title">¿Qué clientes están a punto de irse?</div>
-        <div class="hero-text">Un modelo de Machine Learning estima la probabilidad de que un cliente de telecomunicaciones abandone el servicio y sugiere qué hacer para retenerlo.</div>
+        <div class="hero-title">Predicción de abandono de clientes</div>
+        <div class="hero-text">Ayuda a decidir a qué clientes de una empresa de telecomunicaciones ofrecer un descuento para que no abandonen el servicio.</div>
       </div>
       <div class="bars">
         <span style="height:28%;background:#FFFFFF"></span><span style="height:46%;background:#FFFFFF"></span>
@@ -263,7 +263,12 @@ if seccion == "Inicio":
         st.write("")
 
     subtitulo("Integrantes")
-    st.write("Nombre 1 · Nombre 2 · Nombre 3")  # EDITAR
+    nombres = ["Jean Stalin Huamani Huayhua", "Alexander Choquehuanca Perez", "Elvis Andres Patana Chavez",
+               "Jose Manuel Catari Apaza", "Sebastian Rodrigo Vera Soria"]
+    cols_int = st.columns(5)
+    for col, nom in zip(cols_int, nombres):
+        with col:
+            html(f'<div class="card"><div class="card-title">{nom}</div></div>')
 
 # --------------------------------------------------------- PROBLEMA Y DATOS
 elif seccion == "Problema y datos":
@@ -384,6 +389,9 @@ elif seccion == "Evaluación":
         tarjeta("86 falsos negativos", "Clientes que abandonaron sin ser detectados. Es el error más costoso para el negocio.", CORAL)
     with c2:
         tarjeta("253 falsos positivos", "Clientes a los que se ofrecería un descuento sin necesitarlo. Es el precio de priorizar el recall: aproximadamente la mitad de las alertas son falsas.", AMBER)
+    st.write("")
+    nota("<b>Control de calidad.</b> El modelo se evaluó con 1.409 clientes que no se usaron en el entrenamiento. "
+         "El recall es de 77 % frente al 70 % esperado, por lo que <b>se cumple el criterio de éxito</b>.")
     st.write("")
     nota("<b>Limitaciones.</b> El dataset es de ejemplo y no representa necesariamente a una empresa real, y se evaluó con un solo corte de datos. Se puede mejorar ajustando el umbral o comparando otros algoritmos.", "warn")
     st.write("")
@@ -529,6 +537,10 @@ elif seccion == "Probar el modelo":
         if caso_act:
             tarjeta(f"Sobre este caso: {caso_act}", EXPL[caso_act], color)
 
+    st.write("")
+    nota("<b>Control de calidad.</b> Los casos de prueba producen en el sitio el mismo resultado que en el entorno de "
+         "entrenamiento, porque el sitio carga el mismo modelo guardado (pipeline con su preprocesamiento).")
+
 # ---------------------------------------------------------------- MONITOREO
 elif seccion == "Monitoreo":
     encabezado("Monitoreo y mantenimiento", "Cómo saber cuándo el modelo dejó de ser confiable.", 6)
@@ -540,6 +552,9 @@ elif seccion == "Monitoreo":
                              "Cambio notable en contratos, cobros o antigüedad"],
         "Acción": ["Reentrenar el modelo", "Revisar y reentrenar", "Revisar los datos y reentrenar"],
     }))
+    st.write("")
+    nota("<b>Control de calidad.</b> Se definió el indicador que se vigilaría (recall mensual) y el valor a partir del cual "
+         "se reentrenaría el modelo (menos de 65 %).")
     subtitulo("Riesgos éticos")
     c1, c2, c3 = st.columns(3)
     with c1:
