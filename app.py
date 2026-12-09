@@ -424,11 +424,11 @@ elif seccion == "Probar el modelo":
             StreamingTV="No", StreamingMovies="No", Contract="Month-to-month",
             PaperlessBilling="Yes", PaymentMethod="Electronic check", MonthlyCharges=75.0),
         "Cliente intermedio": dict(
-            gender="Male", SeniorCitizen=0, Partner="Yes", Dependents="No", tenure=15,
+            gender="Male", SeniorCitizen=0, Partner="Yes", Dependents="No", tenure=10,
             PhoneService="Yes", MultipleLines="Yes", InternetService="DSL",
             OnlineSecurity="No", OnlineBackup="Yes", DeviceProtection="No", TechSupport="No",
             StreamingTV="Yes", StreamingMovies="No", Contract="Month-to-month",
-            PaperlessBilling="Yes", PaymentMethod="Mailed check", MonthlyCharges=65.0),
+            PaperlessBilling="Yes", PaymentMethod="Electronic check", MonthlyCharges=80.0),
         "Cliente antiguo, contrato de 2 años": dict(
             gender="Female", SeniorCitizen=0, Partner="Yes", Dependents="Yes", tenure=60,
             PhoneService="Yes", MultipleLines="Yes", InternetService="DSL",
@@ -442,9 +442,10 @@ elif seccion == "Probar el modelo":
         "Cliente nuevo, contrato mensual": "Solo 2 meses de antigüedad, contrato mensual, internet de fibra óptica, "
             "sin servicios de seguridad ni soporte y pago con cheque electrónico. En los datos, este perfil se "
             "asocia con más abandonos: es un cliente poco comprometido.",
-        "Cliente intermedio": "Perfil mixto: contrato mensual y sin soporte técnico, pero con más antigüedad, "
-            "pareja y algunos servicios adicionales. Los factores a favor y en contra se compensan, por eso el "
-            "riesgo es intermedio.",
+        "Cliente intermedio": "Perfil mixto: 10 meses de antigüedad con contrato mensual, un cobro mensual alto "
+            "(80) y pago con cheque electrónico, factores que suben el riesgo. A su favor, tiene pareja, "
+            "internet DSL y varios servicios adicionales. Los factores se compensan, por eso el riesgo es "
+            "intermedio.",
         "Cliente antiguo, contrato de 2 años": "60 meses como cliente, contrato de 2 años, servicios de seguridad y "
             "soporte, y pago automático con tarjeta. Es un perfil estable y muy comprometido con la empresa.",
     }
